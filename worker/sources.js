@@ -35,6 +35,12 @@ export function parseFact(fact) {
   return { days, publishedAt: fact.update || null };
 }
 
+// Файл збирача outage-data-ua: { lastUpdated, fact: {data, update} }. Старіший за 6 год — помилка.
+export function fromAggregator(j, url, now = Date.now()) {
+  if (!(now - Date.parse(j?.lastUpdated || 0) < 6 * 3600e3)) throw new Error('дані збирача застаріли');
+  return { source: { url, kind: 'aggregator', via: 'github.com/Baskerville42/outage-data-ua' }, ...parseFact(j.fact) };
+}
+
 const MONTHS = { 'січня': 1, 'лютого': 2, 'березня': 3, 'квітня': 4, 'травня': 5, 'червня': 6, 'липня': 7, 'серпня': 8, 'вересня': 9, 'жовтня': 10, 'листопада': 11, 'грудня': 12 };
 const htmlToText = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>/gi, '\n').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&ndash;|&#8211;/g, '–').replace(/&mdash;|&#8212;/g, '—').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ');
@@ -198,7 +204,13 @@ async function fetchCv(get, prev) {
 }
 
 export const SOURCES = [
-  { op: 'dtek-oem', fetch: async get => ({ operator: 'dtek-oem', name: 'ДТЕК Одеські електромережі', source: { url: 'https://www.dtek-oem.com.ua/ua/shutdowns', kind: 'official' }, ...parseDtek(await get('https://www.dtek-oem.com.ua/ua/shutdowns')) }) },
+  // Одеса: офіційний сайт ДТЕК (з 02.12 віддає серверам Cloudflare 403) → запасний варіант —
+  // відкритий збирач Baskerville42/outage-data-ua (MIT), той самий об'єкт DisconSchedule.fact з сайту ДТЕК.
+  { op: 'dtek-oem', fetch: async get => {
+    const meta = { operator: 'dtek-oem', name: 'ДТЕК Одеські електромережі' };
+    try { return { ...meta, source: { url: 'https://www.dtek-oem.com.ua/ua/shutdowns', kind: 'official' }, ...parseDtek(await get('https://www.dtek-oem.com.ua/ua/shutdowns')) }; }
+    catch (e) { return { ...meta, ...fromAggregator(JSON.parse(await get(`${RAW}/Baskerville42/outage-data-ua/main/data/odesa.json`)), 'https://www.dtek-oem.com.ua/ua/shutdowns') }; }
+  } },
   // Сайти ДТЕК (крім Одеси) закриті Incapsula для серверів Cloudflare. Графік з того ж офіційного сайту
   // збирає GitHub Actions (раз на 15 хв) у data/schedules/<op>.json — беремо готовий файл.
   ...[['dtek-dnem', 'ДТЕК Дніпровські електромережі', 'dnem'],

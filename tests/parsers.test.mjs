@@ -193,3 +193,12 @@ test('Хмельницький: «ДОДАТКОВО» додає години �
   const only = parseHoe(H('За розпорядженням НЕК «Укренерго» 24.11.2026 р. ДОДАТКОВО застосовуються ГПВ.', 'Підчерга 2.1 – 06:00-08:00.'), { '2026-11-24': { '2.1': [[0, 600, 'on'], [600, 840, 'off'], [840, 1440, 'on']] } }).days['2026-11-24'];
   assert.deepEqual(only['2.1'], [[0, 360, 'on'], [360, 480, 'off'], [480, 600, 'on'], [600, 840, 'off'], [840, 1440, 'on']]);
 });
+
+test('Одеса: файл збирача outage-data-ua', async () => {
+  const { fromAggregator } = await import('../worker/sources.js');
+  const j = { lastUpdated: '2026-12-03T10:41:00Z', fact: { update: '03.12.2026 11:18', data: { 1796248800: { 'GPV1.1': Object.fromEntries(Array.from({ length: 24 }, (_, i) => [i + 1, i === 21 ? 'second' : 'yes'])) } } } };
+  const r = fromAggregator(j, 'u', Date.parse('2026-12-03T11:00:00Z'));
+  assert.equal(r.source.kind, 'aggregator');
+  assert.deepEqual(r.days['2026-12-03']['1.1'], [[0, 1290, 'on'], [1290, 1320, 'off'], [1320, 1440, 'on']]);
+  assert.throws(() => fromAggregator(j, 'u', Date.parse('2026-12-03T20:00:00Z')));
+});
