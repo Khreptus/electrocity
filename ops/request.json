@@ -1,1 +1,1 @@
-{ "action": "check", "n": 8 }
+{"id": "get-oem-1796294833", "action": "get", "path": "/api/schedules/dtek-oem"}
