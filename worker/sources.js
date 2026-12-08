@@ -209,7 +209,15 @@ export const SOURCES = [
   { op: 'dtek-oem', fetch: async get => {
     const meta = { operator: 'dtek-oem', name: 'ДТЕК Одеські електромережі' };
     try { return { ...meta, source: { url: 'https://www.dtek-oem.com.ua/ua/shutdowns', kind: 'official' }, ...parseDtek(await get('https://www.dtek-oem.com.ua/ua/shutdowns')) }; }
-    catch (e) { return { ...meta, ...fromAggregator(JSON.parse(await get(`${RAW}/Baskerville42/outage-data-ua/main/data/odesa.json`)), 'https://www.dtek-oem.com.ua/ua/shutdowns') }; }
+    catch (e) {
+      // 2) власний збирач GitHub Actions (браузер) — data/schedules/dtek-oem.json, якщо свіжий
+      try {
+        const j = JSON.parse(await get(`${RAW}/Khreptus/electrocity/main/data/schedules/dtek-oem.json`));
+        if (Date.now() - Date.parse(j.checkedAt || j.updatedAt || 0) < 6 * 3600e3 && j.days) return { ...meta, source: { url: 'https://www.dtek-oem.com.ua/ua/shutdowns', kind: 'official', via: 'github-actions' }, days: j.days, publishedAt: j.publishedAt };
+      } catch {}
+      // 3) відкритий збирач outage-data-ua
+      return { ...meta, ...fromAggregator(JSON.parse(await get(`${RAW}/Baskerville42/outage-data-ua/main/data/odesa.json`)), 'https://www.dtek-oem.com.ua/ua/shutdowns') };
+    }
   } },
   // Сайти ДТЕК (крім Одеси) закриті Incapsula для серверів Cloudflare. Графік з того ж офіційного сайту
   // збирає GitHub Actions (раз на 15 хв) у data/schedules/<op>.json — беремо готовий файл.
