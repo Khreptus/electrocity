@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: schedules
@@ -56,3 +57,25 @@ jobs:
           if git diff --cached --quiet; then echo "Без змін"; exit 0; fi
           git commit -m "Оновлення графіків $(TZ=Europe/Kyiv date '+%d.%m %H:%M')"
           git pull --rebase origin main && git push
+
+  # GitHub затримує/пропускає запуски за розкладом (на ділі 1–2 на добу). Тому кожен запуск сам
+  # запускає наступний через 15 хв від свого старту (workflow_dispatch від GITHUB_TOKEN дозволений).
+  # Розклад вище лишається страховкою: якщо ланцюжок обірветься, перший же плановий запуск його відновить.
+  next:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Запустити наступний збір через 15 хв
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          start=$(gh api repos/$REPO/actions/runs/${{ github.run_id }} --jq .run_started_at)
+          wait=$(( 900 - ( $(date +%s) - $(date -d "$start" +%s) ) ))
+          [ $wait -gt 0 ] && sleep $wait
+          # не плодимо паралельні ланцюжки: якщо вже є запуск у черзі — нічого не робимо
+          q=$(gh api "repos/$REPO/actions/workflows/schedules.yml/runs?status=queued" --jq '.total_count')
+          p=$(gh api "repos/$REPO/actions/workflows/schedules.yml/runs?status=pending" --jq '.total_count')
+          if [ "$q" = "0" ] && [ "$p" = "0" ]; then gh workflow run schedules.yml -R $REPO --ref main; else echo "Уже є запуск у черзі"; fi
