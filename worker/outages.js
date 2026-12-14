@@ -456,6 +456,21 @@ export async function hoeLive({ city, street, house }, ctx, env) {
   });
 }
 
+// Хмельницькобленерго реєструє саме відключення за графіком (ГПВ) як подію «Аварійні» з орієнтовним
+// кінцем +6 год (напр. ГПВ 18:00–21:00 → «Аварійні» 18:03–00:03). Це не аварія: якщо «аварійна» подія
+// починається впритул до початку відключення за графіком тієї ж черги (−10…+20 хв) — це графік.
+export function demoteScheduled(items, sched, queues) {
+  const qs = (queues || []).map(String).filter(Boolean);
+  return items.map(it => {
+    if (it.kind !== 'emergency' || !it.start || !sched?.days) return it;
+    const date = it.start.slice(0, 10), m = +it.start.slice(11, 13) * 60 + +it.start.slice(14, 16);
+    const own = it.queue ? String(it.queue).split(/,\s*/) : qs;
+    const hit = own.some(q => (sched.days[date]?.[q] || []).some(([a, , st], i, segs) =>
+      st === 'off' && (i === 0 || segs[i - 1][2] !== 'off') && m >= a - 10 && m <= a + 20));
+    return hit ? { ...it, kind: 'schedule' } : it;
+  });
+}
+
 export async function addressStatus(env, params, ctx, nowIso) {
   freshMode = params.get('fresh') === '1';
   const op = params.get('op'), city = params.get('city') || '', street = params.get('street') || '', house = params.get('house') || '';
@@ -468,10 +483,12 @@ export async function addressStatus(env, params, ctx, nowIso) {
         // але показувати їх як аварію не можна. Аварійні — лише справжні аварійні роботи / ГАВ поза графіком.
         kind: /погодинн|\bГПВ\b/i.test(r.work) ? 'schedule' : /аварі/i.test(r.type) ? 'emergency' : 'planned',
         reason: r.work, start: r.start, end: r.end, scope: 'house', source: 'Хмельницькобленерго', queue: r.gpv.join(', ') }));
-      return { ok: true, supported: true, found: true, checkedAt: new Date().toISOString(), items, queue: live.queues, source: 'Хмельницькобленерго', url: 'https://hoe.com.ua/shutdown/new' };
+      const sched = await env?.KV?.get('sched:hoe', 'json').catch(() => null);
+      return { ok: true, supported: true, found: true, checkedAt: new Date().toISOString(), items: demoteScheduled(items, sched, live.queues), queue: live.queues, source: 'Хмельницькобленерго', url: 'https://hoe.com.ua/shutdown/new' };
     }
     const r = await hoeAddress(env, { city, street, house }, nowIso, ctx);
-    return { ok: true, supported: true, checkedAt: r.at, items: r.items, source: 'Хмельницькобленерго', url: 'https://hoe.com.ua/shutdown/all' };
+    const sched = await env?.KV?.get('sched:hoe', 'json').catch(() => null);
+    return { ok: true, supported: true, checkedAt: r.at, items: demoteScheduled(r.items, sched, [params.get('queue')]), source: 'Хмельницькобленерго', url: 'https://hoe.com.ua/shutdown/all' };
   }
   if (op in PW) {
     const r = await pwAddress(op, { city, street, house }, nowIso, ctx);

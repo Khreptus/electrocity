@@ -202,3 +202,14 @@ test('Одеса: файл збирача outage-data-ua', async () => {
   assert.deepEqual(r.days['2026-12-03']['1.1'], [[0, 1290, 'on'], [1290, 1320, 'off'], [1320, 1440, 'on']]);
   assert.throws(() => fromAggregator(j, 'u', Date.parse('2026-12-03T20:00:00Z')));
 });
+
+test('Хмельницька: «Аварійні» на старті ГПВ — це графік, а не аварія', async () => {
+  const { demoteScheduled } = await import('../worker/outages.js');
+  const sched = { days: { '2026-12-14': { '4.1': [[0, 1080, 'on'], [1080, 1260, 'off'], [1260, 1440, 'on']] } } };
+  const r = demoteScheduled([
+    { kind: 'emergency', start: '2026-12-14T18:03', end: '2026-12-15T00:03', queue: '4.1' },
+    { kind: 'emergency', start: '2026-12-14T14:00', end: '2026-12-14T18:00', queue: '4.1' },
+    { kind: 'emergency', start: '2026-12-14T18:05', end: '2026-12-15T00:05' },
+  ], sched, ['4.1']);
+  assert.deepEqual(r.map(x => x.kind), ['schedule', 'emergency', 'schedule']);
+});

@@ -113,7 +113,7 @@ function fetchAddr(a) {
   if (r && Date.now() - r.t < 120e3) return Promise.resolve(false);
   return addrInflight[key] ||= (async () => {
     try {
-      const q = new URLSearchParams({ op, city: a.city, street: a.street, house: a.house, ...(a.cid ? { cid: a.cid } : {}), ...(freshAddr ? { fresh: '1' } : {}) });
+      const q = new URLSearchParams({ op, city: a.city, street: a.street, house: a.house, ...(a.cid ? { cid: a.cid } : {}), ...(a.queue ? { queue: a.queue } : {}), ...(freshAddr ? { fresh: '1' } : {}) });
       const j = op === 'poe-poltava' ? await (await import('./address.js')).poeClient('outage', Object.fromEntries(q)) : await (await fetch(`${API}api/outage?${q}`)).json();
       const changed = !r || JSON.stringify(r.j?.items || []) !== JSON.stringify(j?.items || []);
       addrCache[key] = { t: Date.now(), j }; return changed;

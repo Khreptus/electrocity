@@ -6,7 +6,7 @@
 import { parseDtek, parseHoe, parseMoe, SOURCES } from './sources.js';
 import { sendPush, vapidKeys } from './push.js';
 import { getAlerts, getTargets, alertTick } from './alerts.js';
-import { hoeAddress, moeAddress, dtekStreet, dtekHouseStatus, addressStatus, DTEK_NAME, DTEK_RUNNER, dtekViaRunner, dtekQueue, dtekStore, PW, pwAddress, choeCities, choeGet, poeCities, poeStreets, poeHouses, poeInfo, poeQueue, hoeLive, hoeQueueFrom } from './outages.js';
+import { demoteScheduled, hoeAddress, moeAddress, dtekStreet, dtekHouseStatus, addressStatus, DTEK_NAME, DTEK_RUNNER, dtekViaRunner, dtekQueue, dtekStore, PW, pwAddress, choeCities, choeGet, poeCities, poeStreets, poeHouses, poeInfo, poeQueue, hoeLive, hoeQueueFrom } from './outages.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...h } });
@@ -265,7 +265,7 @@ const hhmm = iso => iso ? iso.slice(11, 16) : '…';
 const dm = iso => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) : '';
 async function addrItems(env, a, now) {
   const nowIso = `${now.date}T${String(Math.floor(now.min / 60)).padStart(2, '0')}:${String(now.min % 60).padStart(2, '0')}`;
-  if (a.op === 'hoe') return (await hoeAddress(env, a, nowIso)).items;
+  if (a.op === 'hoe') return demoteScheduled((await hoeAddress(env, a, nowIso)).items, await env.KV.get('sched:hoe', 'json').catch(() => null), [a.queue]);
   if (a.op === 'moe') return (await moeAddress(a, nowIso)).items.filter(it => it.kind !== 'schedule');
   if (a.op in PW) return (await pwAddress(a.op, a, nowIso)).items;
   if (DTEK_RUNNER.has(a.op)) { if (!env.DTEK_KEY) return []; const raw = await dtekViaRunner(env, a.op, a.city, a.street); return raw ? dtekHouseStatus(raw, a.op, a.house).items : []; }
