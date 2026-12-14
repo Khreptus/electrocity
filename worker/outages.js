@@ -458,15 +458,16 @@ export async function hoeLive({ city, street, house }, ctx, env) {
 
 // Хмельницькобленерго реєструє саме відключення за графіком (ГПВ) як подію «Аварійні» з орієнтовним
 // кінцем +6 год (напр. ГПВ 18:00–21:00 → «Аварійні» 18:03–00:03). Це не аварія: якщо «аварійна» подія
-// починається впритул до початку відключення за графіком тієї ж черги (−10…+20 хв) — це графік.
+// починається під час відключення за графіком тієї ж черги (або рядка ГПВ) — це графік.
 export function demoteScheduled(items, sched, queues) {
   const qs = (queues || []).map(String).filter(Boolean);
   return items.map(it => {
     if (it.kind !== 'emergency' || !it.start || !sched?.days) return it;
     const date = it.start.slice(0, 10), m = +it.start.slice(11, 13) * 60 + +it.start.slice(14, 16);
     const own = it.queue ? String(it.queue).split(/,\s*/) : qs;
-    const hit = own.some(q => (sched.days[date]?.[q] || []).some(([a, , st], i, segs) =>
-      st === 'off' && (i === 0 || segs[i - 1][2] !== 'off') && m >= a - 10 && m <= a + 20));
+    const hit = own.some(q => (sched.days[date]?.[q] || []).some(([a, b, st]) => st === 'off' && m >= a - 10 && m < b))
+      || items.some(g => g.kind === 'schedule' && g.start && g.end && it.start >= g.start.slice(0, 16) && it.start < g.end.slice(0, 16)
+        && (!it.queue || String(g.queue || '').split(/,\s*/).some(q => own.includes(q))));
     return hit ? { ...it, kind: 'schedule' } : it;
   });
 }

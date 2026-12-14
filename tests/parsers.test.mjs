@@ -209,7 +209,8 @@ test('Хмельницька: «Аварійні» на старті ГПВ — 
   const r = demoteScheduled([
     { kind: 'emergency', start: '2026-12-14T18:03', end: '2026-12-15T00:03', queue: '4.1' },
     { kind: 'emergency', start: '2026-12-14T14:00', end: '2026-12-14T18:00', queue: '4.1' },
+    { kind: 'emergency', start: '2026-12-14T19:10', end: '2026-12-15T01:10', queue: '4.1' },
     { kind: 'emergency', start: '2026-12-14T18:05', end: '2026-12-15T00:05' },
   ], sched, ['4.1']);
-  assert.deepEqual(r.map(x => x.kind), ['schedule', 'emergency', 'schedule']);
+  assert.deepEqual(r.map(x => x.kind), ['schedule', 'emergency', 'schedule', 'schedule']);
 });
