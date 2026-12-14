@@ -26,7 +26,7 @@ const T = [
   ['За даними обленерго', 'Per grid operator data', 'Laut Netzbetreiber'],
   ['До відключення', 'Until outage', 'Bis zur Abschaltung'], ['До відновлення', 'Until power returns', 'Bis Strom zurück'],
   ['Оператор повідомив про аварію', 'The operator reported an emergency', 'Der Netzbetreiber meldet eine Störung'],
-  ['Час відновлення невідомий', 'Restoration time unknown', 'Wiederherstellungszeit unbekannt'],
+  ['затримується', 'delayed', 'verzögert'], ['Час відновлення невідомий', 'Restoration time unknown', 'Wiederherstellungszeit unbekannt'],
   ['Немає достовірних даних на цей час', 'No reliable data for this time', 'Keine verlässlichen Daten für diese Zeit'],
   ['За опублікованим графіком', 'According to the published schedule', 'Laut veröffentlichtem Plan'],
   ['Графік оновлюється', 'Schedule is updating', 'Plan wird aktualisiert'], ['Перевіряємо джерела…', 'Checking sources…', 'Quellen werden geprüft…'],

@@ -413,3 +413,5 @@ html{touch-action:pan-x pan-y}
     overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:none;padding-bottom:14px}
   .view:has(.asheet){padding-bottom:0}
 }
+
+.hero .note .emcd{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;color:var(--stage-text);white-space:nowrap}

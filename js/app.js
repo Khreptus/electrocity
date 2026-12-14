@@ -150,7 +150,7 @@ async function addrStatus(a) {
     hero.querySelector('h1').textContent = isEm ? 'Аварійне відключення' : 'Планові роботи';
     const sub = hero.querySelector('.sub'); if (sub) sub.textContent = `${whenTxt(em)} · ${scopeTxt(em)}`;
     const tm = hero.querySelector('.timer, .note');
-    if (tm) tm.outerHTML = `<div class="note">${ic('clock')}${em.end ? `Орієнтовне відновлення о ${isoHM(em.end)}${em.end.slice(0, 10) !== date ? ' (' + isoDM(em.end) + ')' : ''}` : 'Час відновлення невідомий'}</div>`;
+    if (tm) tm.outerHTML = `<div class="note">${ic('clock')}${em.end ? `<span>Орієнтовне відновлення о ${isoHM(em.end)}${em.end.slice(0, 10) !== date ? ' (' + isoDM(em.end) + ')' : ''}</span><span class="emcd" data-emcd="${emTarget(em.end)}">${emLeft(emTarget(em.end))}</span>` : 'Час відновлення невідомий'}</div>`;
   }
   if (!items.length) { box.innerHTML = `<div class="addr-ok">${ic('shield')}<span>За вашою адресою аварій і планових робіт не зареєстровано<span class="t"> | ${checked}</span></span></div>`; return; }
   box.innerHTML = items.slice(0, view === 'detail' ? 20 : 3).map(it => {
@@ -701,6 +701,10 @@ if ('serviceWorker' in navigator) {
     try { await refreshNow(); toast('Оновлено'); } finally { ind.classList.remove('spin', 'ready'); ind.style.cssText = ''; }
   });
 })();
+// Аварія: зворотний відлік до орієнтовного відновлення (хв від початку сьогоднішньої доби за Києвом)
+function emTarget(end) { const { date } = kyivNow(); return Math.round((Date.parse(end.slice(0, 10)) - Date.parse(date)) / 864e5) * 1440 + (+end.slice(11, 13)) * 60 + (+end.slice(14, 16)); }
+function emLeft(t) { const left = t - kyivNow().min; return left > 0 ? cd(left) : tr('затримується'); }
+setInterval(() => { for (const el of document.querySelectorAll('[data-emcd]')) el.textContent = emLeft(+el.dataset.emcd); }, 1000);
 // Таймер із секундами — оновлюється щосекунди без перерендеру
 setInterval(() => { const el = document.querySelector('[data-asince]'); if (el) el.textContent = hms(Date.now() - +el.dataset.asince); }, 1000);
 setInterval(() => {
