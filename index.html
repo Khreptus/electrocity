@@ -32,6 +32,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preload" href="fonts/onest-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/lamp-off.webp" as="image">
+<link rel="preload" href="assets/ny-branch.svg" as="image">
 <link rel="stylesheet" href="css/app.css">
 <style>
 /* Прелоадер «енергія по дроту»: провід опускається до блискавки, по ньому біжить іскра,
@@ -58,17 +59,39 @@
 @keyframes pGlow{0%,60%{opacity:0;transform:scale(.6)}75%{opacity:1;transform:scale(1.08)}100%{opacity:.8;transform:scale(1)}}
 @keyframes pText{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#pre *{animation:none!important}#pre .wire,#pre .lit{stroke-dashoffset:0}#pre .amb,#pre p{opacity:1;transform:none}#pre .glow{opacity:.8}}
+/* ---- Новорічний режим (20.12–14.01): провід-гірлянда, лампочки, гілка ялинки, сніг ---- */
+#pre .ny{display:none}
+#pre.ny .ny{display:block}#pre.ny .dflt{display:none}
+#pre.ny{background:linear-gradient(180deg,#0E1420 0%,#0F1012 55%)}
+#pre.ny .wire{animation-duration:.6s}
+#pre.ny .spark{animation:pSpark .9s linear .35s forwards}
+#pre.ny .lit{animation-delay:1.2s}#pre.ny .amb{animation-delay:1.7s}#pre.ny .glow{animation-duration:2.7s}#pre.ny p{animation-delay:2.05s}
+#pre .bulb .on{opacity:0;animation:pBulb .35s ease forwards}
+#pre .br{position:absolute;left:61.5px;top:54px;width:84.4px;height:67px;opacity:0;transform:translateY(-6px);animation:pBranch .5s cubic-bezier(.2,.8,.2,1) 1.95s forwards}
+#pre .yr{display:block;margin-top:14px;font:600 13px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.3em;color:#E39A0B}
+#pre .msg{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);text-align:center;color:#F3F4F1;font-size:14px;font-weight:700;line-height:1.2;opacity:0;animation:pText .5s ease 2.3s forwards}
+#pre.ny .bar i{background:linear-gradient(90deg,#FF5A5F,#FFC23D 33%,#5EE6A8 66%,#48CEFF)}
+#pre .fl{position:absolute;top:-8px;border-radius:50%;background:#fff;pointer-events:none;animation:pSnow linear infinite}
+@keyframes pBulb{0%{opacity:0}40%{opacity:1}60%{opacity:.45}100%{opacity:1}}
+@keyframes pBranch{to{opacity:1;transform:none}}
+@keyframes pSnow{to{transform:translate3d(var(--dx),110vh,0)}}
+@media (prefers-reduced-motion:reduce){#pre .bulb .on,#pre .br,#pre .msg{opacity:1;transform:none}#pre .fl{display:none}}
 </style>
 </head>
 <body>
 <div id="pre" role="status" aria-label="Завантаження">
  <div class="ic"><div class="glow"></div><svg viewBox="92 62 210 284" aria-hidden="true" fill="none">
-  <path class="wire" pathLength="1" d="M219.725 -900V77.87"/><path class="spark" pathLength="1" d="M219.725 -900V77.87"/>
+  <g class="dflt"><path class="wire" pathLength="1" d="M219.725 -900V77.87"/><path class="spark" pathLength="1" d="M219.725 -900V77.87"/></g><g class="ny"><path class="wire" pathLength="1" d="M219.725 -900V-349C228.7 -285 210.7 -221 219.725 -157S228.7 -29 219.725 77.87" style="stroke-width:2.4"/><path class="spark" pathLength="1" d="M219.725 -900V-349C228.7 -285 210.7 -221 219.725 -157S228.7 -29 219.725 77.87"/></g>
   <path class="dim" d="M219.725 77.8746L202.68 150.033L196.2 174.462L196.195 174.485L187.207 208.92L182.579 226.096L106.16 207.043Z"/><path class="lit" pathLength="1" d="M219.725 77.8746L202.68 150.033L196.2 174.462L196.195 174.485L187.207 208.92L182.579 226.096L106.16 207.043Z"/><path class="lit" pathLength="1" d="M219.725 77.8746L106.16 207.043L182.579 226.096L187.207 208.92L196.195 174.485L196.2 174.462L202.68 150.033Z"/>
-  <path class="amb" fill="#E39A0B" d="M186.84 233.342L204.5 166L225 170L256.5 176L296.635 183.597L160.693 338.218L186.84 233.342Z"/></svg></div>
- <p>Electrocity —<br>графік в один клік.</p>
+  <g class="ny"><defs><radialGradient id="nyh0"><stop stop-color="#FF5A5F" stop-opacity=".55"/><stop offset="1" stop-color="#FF5A5F" stop-opacity="0"/></radialGradient><radialGradient id="nyh1"><stop stop-color="#FFC23D" stop-opacity=".55"/><stop offset="1" stop-color="#FFC23D" stop-opacity="0"/></radialGradient><radialGradient id="nyh2"><stop stop-color="#5EE6A8" stop-opacity=".55"/><stop offset="1" stop-color="#5EE6A8" stop-opacity="0"/></radialGradient><radialGradient id="nyh3"><stop stop-color="#48CEFF" stop-opacity=".55"/><stop offset="1" stop-color="#48CEFF" stop-opacity="0"/></radialGradient></defs><g class="bulb" transform="translate(212.2 -288.2) scale(1.5)"><g class="on" style="animation-delay:0.91s"><circle r="18" fill="url(#nyh0)"/></g><g transform="rotate(-28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:0.91s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#FF5A5F"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g><g class="bulb" transform="translate(227.2 -221.1) scale(1.5)"><g class="on" style="animation-delay:0.97s"><circle r="18" fill="url(#nyh1)"/></g><g transform="rotate(28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:0.97s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#FFC23D"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g><g class="bulb" transform="translate(212.2 -154) scale(1.5)"><g class="on" style="animation-delay:1.04s"><circle r="18" fill="url(#nyh2)"/></g><g transform="rotate(-28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:1.04s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#5EE6A8"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g><g class="bulb" transform="translate(227.2 -86.9) scale(1.5)"><g class="on" style="animation-delay:1.10s"><circle r="18" fill="url(#nyh3)"/></g><g transform="rotate(28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:1.10s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#48CEFF"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g><g class="bulb" transform="translate(212.2 -19.8) scale(1.5)"><g class="on" style="animation-delay:1.16s"><circle r="18" fill="url(#nyh0)"/></g><g transform="rotate(-28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:1.16s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#FF5A5F"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g><g class="bulb" transform="translate(227.2 47.2) scale(1.5)"><g class="on" style="animation-delay:1.22s"><circle r="18" fill="url(#nyh1)"/></g><g transform="rotate(28)"><rect x="-2.6" y="-9" width="5.2" height="4" rx="1" fill="#3A3D44"/><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#25272C"/><g class="on" style="animation-delay:1.22s"><path d="M0 -5C5 -5 6 1 5 4C4 8 2 10 0 10C-2 10-4 8-5 4C-6 1-5-5 0-5Z" fill="#FFC23D"/><ellipse cx="-1.6" cy="0" rx="1.2" ry="2.6" fill="#fff" fill-opacity=".55"/></g></g></g></g><path class="amb" fill="#E39A0B" d="M186.84 233.342L204.5 166L225 170L256.5 176L296.635 183.597L160.693 338.218L186.84 233.342Z"/></svg><img class="br ny" src="assets/ny-branch.svg" alt=""></div>
+ <p><span class="dflt">Electrocity —<br>графік в один клік.</span><span class="ny">Electrocity —<br>світло в новому році!<span class="yr" id="nyYear">2027</span></span></p>
+ <div class="msg ny">Нехай здохне вся русня!</div>
  <div class="prog" aria-hidden="true"><div class="bar"><i></i></div><span class="pct">0%</span></div>
 </div>
+<script>(function(){var n=new Date(),m=n.getMonth()+1,d=n.getDate(),q=location.search.indexOf('ny=1')>-1;
+if(!(q||(m===12&&d>=20)||(m===1&&d<=14)))return;var p=document.getElementById('pre');if(!p)return;p.classList.add('ny');window.__ny=1;
+var y=document.getElementById('nyYear');if(y)y.textContent=m===12?n.getFullYear()+1:n.getFullYear();
+for(var i=0;i<46;i++){var f=document.createElement('i'),r=1.6+Math.random()*3.4;f.className='fl';f.style.cssText='left:'+(Math.random()*100)+'%;width:'+r+'px;height:'+r+'px;opacity:'+(.15+Math.random()*.45).toFixed(2)+';--dx:'+((Math.random()-.5)*60).toFixed(0)+'px;animation-duration:'+(6+Math.random()*7).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s';p.insertBefore(f,p.firstChild);}})();</script>
 <script>(function(){var d=4200,b=document.querySelector('#pre .bar i'),e=document.querySelector('#pre .pct');if(!b)return;
 function f(){var p=Math.min(1,performance.now()/d),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;b.style.transform='scaleX('+q+')';e.textContent=Math.round(q*100)+'%';if(p<1&&document.getElementById('pre'))requestAnimationFrame(f);}f();})();</script>
 <div id="app"><section class="stage" data-state="loading" style="min-height:100dvh"><div class="glow"></div><img class="lamp off" src="assets/lamp-off.webp" alt=""></section></div>

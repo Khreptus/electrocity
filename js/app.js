@@ -1,4 +1,5 @@
 import { setLang, LANGS, detectLang, locale, tr } from './i18n.js';
+import { mountSnow } from './snow.js';
 import { ic, STATE_ICON } from './icons.js';
 import { citySource, streetSource, houseSource, attachTypeahead, dtekAuto, hoeStreetQueue, FILE_ADDR, skel, isYasno, yasnoGroup, isPw, hoeIndex, hoeCity, pq } from './address.js';
 import { API, API_READY } from './config.js';
@@ -58,6 +59,7 @@ async function render() {
   const side = tabs || view === 'detail' || view === 'alert-settings' ? await sidebar() : '';
   $app.innerHTML = side + `<div class="desk-wrap"><main class="view ${tabs ? '' : 'no-tabs'}">${html}</main></div>` + (tabs ? tabbar() : '');
   if (view === 'alerts') mountMap(S);
+  mountSnow();
   if (view === 'ob-city') initCity();
   if (view === 'ob-address') initAddress();
   if ((view === 'home' || view === 'detail') && cur()) addrStatus(cur());
