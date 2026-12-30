@@ -36,10 +36,13 @@ export function parseFact(fact) {
 }
 
 // Файл збирача outage-data-ua: { lastUpdated, fact: {data, update} }. Старіший за 6 год — помилка.
+// Збирач оновлює lastUpdated лише коли графік змінився, тож «свіжість» = є графік на сьогодні (або оновлення < 6 год).
 export function fromAggregator(j, url, now = Date.now()) {
-  if (!(now - Date.parse(j?.lastUpdated || 0) < 6 * 3600e3)) throw new Error('дані збирача застаріли');
-  return { source: { url, kind: 'aggregator', via: 'github.com/Baskerville42/outage-data-ua' }, ...parseFact(j.fact) };
+  const r = parseFact(j?.fact);
+  if (!(now - Date.parse(j?.lastUpdated || 0) < 6 * 3600e3) && !r.days?.[kyivDate(new Date(now))]) throw new Error('дані збирача застаріли');
+  return { source: { url, kind: 'aggregator', via: 'github.com/Baskerville42/outage-data-ua' }, ...r };
 }
+const BASK = file => `${RAW}/Baskerville42/outage-data-ua/main/data/${file}`;
 
 const MONTHS = { 'січня': 1, 'лютого': 2, 'березня': 3, 'квітня': 4, 'травня': 5, 'червня': 6, 'липня': 7, 'серпня': 8, 'вересня': 9, 'жовтня': 10, 'листопада': 11, 'грудня': 12 };
 const htmlToText = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>/gi, '\n').replace(/<[^>]+>/g, ' ')
@@ -229,11 +232,17 @@ export const SOURCES = [
     if (op === 'dtek-dnem') try { return { ...meta, source: { url: 'https://static.yasno.ua/dnipro/outages', kind: 'official' }, ...parseYasno(JSON.parse(await get(`${YASNO}/regions/3/dsos/301/planned-outages`))) }; } catch { /* резерв — файл GitHub */ }
     const j = JSON.parse(await get(`https://raw.githubusercontent.com/Khreptus/electrocity/main/data/schedules/${op}.json`));
     const age = Date.now() - Date.parse(j.checkedAt || j.updatedAt || 0);
-    if (!(age < 6 * 3600e3)) throw new Error(`файл ${name} застарів`);
-    return { ...meta, days: j.days, publishedAt: j.publishedAt };
+    if (age < 6 * 3600e3) return { ...meta, days: j.days, publishedAt: j.publishedAt };
+    // Дніпро: ще один резерв — відкритий збирач outage-data-ua (сайти ДТЕК блокують і наш браузерний збір)
+    if (op === 'dtek-dnem') return { ...meta, ...fromAggregator(JSON.parse(await get(BASK('dnipro.json'))), meta.source.url) };
+    throw new Error(`файл ${name} застарів`);
   } })),
   // Київ — офіційний API YASNO (ДТЕК): 60 груп 1.1…60.1; запасний варіант — файл зі збирача GitHub
-  { op: 'dtek-kem', fetch: async get => ({ operator: 'dtek-kem', name: 'ДТЕК Київські електромережі', source: { url: 'https://static.yasno.ua/kyiv/outages', kind: 'official' }, notice: await yasnoNotice(get, 25, 902), ...parseYasno(JSON.parse(await get(`${YASNO}/regions/25/dsos/902/planned-outages`))) }) },
+  { op: 'dtek-kem', fetch: async get => {
+    const meta = { operator: 'dtek-kem', name: 'ДТЕК Київські електромережі', notice: await yasnoNotice(get, 25, 902) };
+    try { return { ...meta, source: { url: 'https://static.yasno.ua/kyiv/outages', kind: 'official' }, ...parseYasno(JSON.parse(await get(`${YASNO}/regions/25/dsos/902/planned-outages`))) }; }
+    catch (e) { try { return { ...meta, ...fromAggregator(JSON.parse(await get(BASK('kyiv.json'))), 'https://www.dtek-kem.com.ua/ua/shutdowns') }; } catch { throw e; } }
+  } },
   // Обленерго, чиї офіційні графіки збирають відкриті проєкти у форматі ДТЕК (оновлення кожні кілька хвилин)
   ...AGG.map(([op, name, url, file]) => ({ op, fetch: async get => {
     const j = JSON.parse(await get(file));

@@ -200,7 +200,8 @@ test('Одеса: файл збирача outage-data-ua', async () => {
   const r = fromAggregator(j, 'u', Date.parse('2026-12-03T11:00:00Z'));
   assert.equal(r.source.kind, 'aggregator');
   assert.deepEqual(r.days['2026-12-03']['1.1'], [[0, 1290, 'on'], [1290, 1320, 'off'], [1320, 1440, 'on']]);
-  assert.throws(() => fromAggregator(j, 'u', Date.parse('2026-12-03T20:00:00Z')));
+  assert.doesNotThrow(() => fromAggregator(j, 'u', Date.parse('2026-12-03T20:00:00Z'))); // є графік на сьогодні
+  assert.throws(() => fromAggregator(j, 'u', Date.parse('2026-12-04T20:00:00Z')));
 });
 
 test('Хмельницька: «Аварійні» на старті ГПВ — це графік, а не аварія', async () => {
