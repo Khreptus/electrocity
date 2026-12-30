@@ -1,3 +1,153 @@
 {
-  "error": "forbidden"
+  "at": "2026-12-30T20:37:47.494Z",
+  "vapid": true,
+  "schedules": {
+    "loe": "ok (порожньо)",
+    "voe": "ok",
+    "poe": "ok",
+    "poe-poltava": "ok",
+    "moe": "ok",
+    "zakoe": "ok (порожньо)",
+    "dtek-krem": "ok",
+    "zhoe": "ok",
+    "choe": "ok",
+    "cheroe": "ok",
+    "roe": "ok (порожньо)",
+    "toe": "ok",
+    "khoe": "ok",
+    "hoe": "ok",
+    "zoe": "ok",
+    "dtek-dem": "ПОМИЛКА: файл ДТЕК Донецькі електромережі застарів",
+    "soe": "ok",
+    "chernoe": "ok",
+    "dtek-kem": "ok",
+    "dtek-oem": "ok",
+    "dtek-dnem": "ok"
+  },
+  "alerts": {
+    "ok": true,
+    "stale": false,
+    "at": "2026-12-30T20:37:47.470Z",
+    "raions": 18,
+    "targets": 2,
+    "sources": [
+      "ukrainealarm: ok",
+      "dimap: ok",
+      "neptun: ok"
+    ]
+  },
+  "targetsFast": {
+    "ok": true,
+    "n": 2
+  },
+  "cron": {
+    "schedulesLastPush": "2026-12-30T19:30:08.563Z",
+    "alertsHeartbeat": {
+      "at": "2026-12-30T20:30:45.404Z",
+      "subs": 4,
+      "cities": 3,
+      "sent": 0
+    }
+  },
+  "alertstate": {
+    "м. Запорізька|Запорізький район": {
+      "a": 1,
+      "s": 1798662932795,
+      "h": 1798663005322
+    },
+    "м. Хмельницька|Хмельницький район": {
+      "a": 0,
+      "s": 0,
+      "h": 1798621005223
+    },
+    "м. Ободівська|Гайсинський район": {
+      "a": 0,
+      "s": 0,
+      "h": 1798620705356
+    }
+  },
+  "push": {
+    "subs": 17,
+    "hosts": {
+      "web.push.apple.com": 10,
+      "fcm.googleapis.com": 5,
+      "updates.push.services.mozilla.com": 1,
+      "jmt17.google.com": 1
+    },
+    "withAlert": 4,
+    "lastpush": {
+      "at": "2026-12-30T19:30:08.563Z",
+      "now": 1290,
+      "subs": 17,
+      "outbox": 1,
+      "sent": [
+        {
+          "title": "Дім · світло через 30 хв",
+          "status": 201
+        }
+      ]
+    },
+    "lastpushAddr": {
+      "at": "2026-12-22T22:07:28.925Z",
+      "sent": [
+        {
+          "title": "⚠ Дім · аварійне відключення",
+          "status": 201
+        }
+      ]
+    },
+    "lastpushAlert": {
+      "at": "2026-12-30T20:36:45.901Z",
+      "sent": [
+        {
+          "title": "🔴 Повітряна тривога · Запоріжжя",
+          "status": 201
+        },
+        {
+          "title": "⚠ Висока загроза · Запоріжжя",
+          "status": 201
+        }
+      ]
+    },
+    "lastBroadcast": {
+      "id": "alerts-map-launch-2026-11-22",
+      "at": "2026-11-22T14:45:04.629Z",
+      "dry": false,
+      "subs": 8,
+      "sent": [
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        },
+        {
+          "host": "web.push.apple.com",
+          "status": 201
+        }
+      ]
+    }
+  }
 }
