@@ -1,10 +1,10 @@
 // Service worker: оболонка — cache-first, графіки — network-first з резервом у кеші.
-const VERSION = 'v0.14.1';
+const VERSION = 'v0.14.2';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data-v1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/data.js', 'js/icons.js', 'js/address.js', 'js/config.js', 'js/i18n.js', 'js/alerts.js', 'js/snow.js',
-  'assets/lamp-on.webp', 'assets/lamp-off.webp', 'assets/ny-branch.svg', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon.svg',
+  'assets/lamp-on.webp', 'assets/lamp-off.webp', 'assets/ny-tree-off.webp', 'assets/ny-tree-on.webp', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/favicon.svg',
   'fonts/onest-cyrillic-400-normal.woff2', 'fonts/onest-cyrillic-500-normal.woff2', 'fonts/onest-cyrillic-600-normal.woff2', 'fonts/onest-cyrillic-700-normal.woff2',
   'fonts/onest-latin-400-normal.woff2', 'fonts/onest-latin-500-normal.woff2', 'fonts/onest-latin-600-normal.woff2', 'fonts/onest-latin-700-normal.woff2',
   'fonts/geist-mono-latin-500-normal.woff2', 'fonts/geist-mono-latin-600-normal.woff2',
